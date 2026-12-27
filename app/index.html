@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Mes skills Claude</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#14161a,#f2f3f5);--dim:light-dark(#5a5f69,#a4aab5);--line:light-dark(#d9dce2,#2b3039);--field:light-dark(#f3f4f6,#191d24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
+header,main{max-width:1240px;margin:auto;padding:0 16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<style>
+nav{display:flex;gap:clamp(14px,3vw,24px);overflow-x:auto;max-width:1240px;margin:auto;padding:8px 16px 0}nav a{flex:none;display:flex;align-items:center;min-height:44px;color:var(--dim);font-weight:600;text-decoration:none;border-bottom:3px solid transparent}nav a[aria-current]{color:var(--ink);border-color:var(--ink)}
+header{padding-top:16px}h1{font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:balance}
+header p{margin:0 0 16px;color:var(--dim);max-width:68ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px}.bar input{flex:1 1 220px;height:44px;border:1px solid var(--line);background:var(--field);border-radius:6px;padding:0 14px}
+.bar select{height:44px;border:1px solid var(--line);background:var(--field);color:inherit;border-radius:6px;padding:0 10px;font:600 16px Figtree,sans-serif}.bar button{height:44px;padding:0 16px;border:1px solid var(--line);background:none;border-radius:6px;cursor:pointer;font-weight:600}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#ro{margin:8px 0 0;font-size:14px}#edit{margin-top:8px;align-items:center}#msg{font-size:14px;color:var(--dim)}button:disabled{opacity:.45;cursor:not-allowed}[hidden]{display:none!important}
+#card button{height:36px;margin:10px 8px 0 0;padding:0 14px;border:1px solid var(--line);background:none;border-radius:6px;cursor:pointer;font-weight:600}
+dialog{width:min(520px,calc(100% - 32px));border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:20px}dialog::backdrop{background:rgb(0 0 0/.5)}dialog h2{margin:0 0 12px}
+dialog label{display:block;margin-bottom:12px;font-weight:600;font-size:14px}dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:4px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:inherit;font:400 16px/1.4 Figtree,sans-serif}
+.act{display:flex;flex-wrap:wrap;gap:8px}.act button{height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer;font-weight:600}.act [type=submit]{background:var(--ink);color:var(--bg)}#err{color:#d3231c;margin:0 0 8px;font-size:14px}
+#stage{position:relative;height:clamp(400px,66vh,720px);margin-top:12px;border-block:1px solid var(--line)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#card{position:absolute;left:16px;bottom:16px;max-width:min(380px,calc(100% - 32px));background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+#card:empty{display:none}#card b{font-size:18px;overflow-wrap:anywhere}#card p{margin:4px 0;font-size:14px}#card small{font-size:13px;color:var(--dim)}
+</style>
+<nav aria-label="Vues"><a href="#graphe">Graphe</a><a href="#guide">Guide projet</a><a href="#debutant">Débutant</a><a href="#installer">Installer</a></nav>
+<div id="vg"><header><h1 id="ttl">Graphe des skills</h1><p id="sub">Chargement de l'inventaire</p>
+<div class="bar"><input id="q" type="search" placeholder="Chercher : pdf, vidéo, sécurité..." aria-label="Chercher un skill, par nom ou par usage"><select id="kd" aria-label="Type"><option value="">Skills et MCP</option><option value="skill">Skills seulement</option><option value="mcp">MCP seulement</option><option value="moi">Créés par Alex</option></select><button id="mc" aria-pressed="true">Par catégorie</button><button id="mp" aria-pressed="false">Par plugin</button><button id="rot" aria-pressed="true">Rotation</button><button id="zi" aria-label="Zoomer">+</button><button id="zo" aria-label="Dézoomer">−</button><button id="rz">Recentrer</button></div>
+<p id="gh" hidden></p><p id="ro" hidden>Tu consultes ce graphe en lecture seule.</p><div class="bar" id="edit"><button id="add">Ajouter</button><button id="imp">Importer un dossier</button><button id="ins" hidden>Installer l'application</button><input id="dir" type="file" webkitdirectory multiple hidden><span id="msg" role="status">Connexion à la sauvegarde</span></div></header>
+<div id="stage"><canvas id="cv" role="img" aria-label="Graphe 3D des skills. La même sélection est en texte sous le graphe."></canvas><div id="card" aria-live="polite"></div></div>
+<style>
+main{padding-block:28px 64px}h2{font-size:24px;line-height:1.15;margin:0 0 12px}
+main{padding-top:16px}#cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:32px}
+#cats button{display:flex;gap:8px;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:18px;background:none;font-size:14px;cursor:pointer}#cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#cats i{width:11px;height:11px;border-radius:50%;flex:none}#cats span:last-child{font-variant-numeric:tabular-nums;opacity:.75}
+.lh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:4px}.lh h2{margin:0}.lh button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:none;font-weight:600;cursor:pointer}
+#list section{content-visibility:auto;contain-intrinsic-size:auto 600px;margin-top:24px}#list h3{font-size:18px;margin:0;padding-bottom:6px;border-bottom:3px solid var(--k)}#list ul{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);gap:2px 24px;padding:8px 0;border-bottom:1px solid var(--line)}@media(max-width:700px){#list li{grid-template-columns:minmax(0,1fr)}}
+#list li button{border:0;background:none;padding:0;font-weight:600;text-align:left;cursor:pointer;overflow-wrap:anywhere}#list li button:hover{text-decoration:underline}#list small{display:block;font-size:13px;color:var(--dim)}#list li p{margin:0;font-size:15px;overflow-wrap:anywhere}#more{margin-top:16px;color:var(--dim)}#more a,#gh a,#card a{color:inherit;font-weight:600}
+#list .go{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:14px;color:var(--dim)}#list .go a{display:inline-flex;align-items:center;min-height:32px;color:inherit}#list li .go button{min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:6px;color:var(--ink)}#list li .go button[aria-pressed=true]{background:var(--ink);color:var(--bg)}#list li .go button:hover{text-decoration:none;border-color:var(--ink)}
+#pan{position:fixed;inset:auto 0 0;z-index:5;background:var(--ink);color:var(--bg);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}#pan>div{max-width:1208px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}#pan b{flex:1 1 auto}#pan button{min-height:44px;padding:0 16px;border:1px solid currentColor;border-radius:6px;background:none;font-weight:600;cursor:pointer}#pan .big{background:var(--bg);color:var(--ink)}
+#pdl{width:min(680px,calc(100% - 32px))}#pdl p{margin:0 0 12px}#pdl ul{list-style:none;margin:0 0 16px;padding:0;max-height:34vh;overflow:auto}#pdl li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}#pdl li small{display:block;color:var(--dim)}#pdl li button{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}#pdl pre{max-height:26vh;overflow:auto}#pdl a{color:inherit;font-weight:600}#gh{margin:8px 0 0!important}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><form id="fm"><h2 id="dt">Ajouter</h2><label>Type<select id="ft"><option value="skill">Skill</option><option value="mcp">MCP</option></select></label><label>Nom<input id="fn" maxlength="120" required autocomplete="off"></label><label>Plugin ou source<input id="fs" maxlength="80" required list="srcs"></label><datalist id="srcs"></datalist><label>Catégorie<select id="fc"></select></label><label id="ncl" hidden>Nom de la nouvelle catégorie<input id="fk" maxlength="40"></label><label>Description<textarea id="fd" rows="3" maxlength="400"></textarea></label><label>Dépôt GitHub (facultatif)<input id="fr" maxlength="200" placeholder="auteur/depot" autocomplete="off"></label><p id="err" role="alert"></p><div class="act"><button type="submit">Enregistrer</button><button type="button" id="cx">Annuler</button></div></form></dialog>
+<dialog id="pdl" aria-labelledby="ph"><h2 id="ph">Installer ma sélection</h2><ul id="pl"></ul><div class="seg" id="po" role="group" aria-label="Ton ordinateur"></div><div class="cb"><pre id="pc"></pre><button class="big" id="pk">Copier la commande</button></div><p id="pn"></p><p>Première fois ? Fais d'abord les étapes 1 et 2 de la page <a href="#installer" id="pi">Installer</a>. Ensuite, colle la commande dans le terminal (PowerShell sous Windows) et appuie sur Entrée, puis redémarre Claude Code.</p><p>Un skill donne des instructions à Claude, avec ses droits. Ouvre son lien GitHub si tu ne connais pas l'auteur.</p><div class="act"><button id="px">Fermer</button></div></dialog>
+<div id="pan" hidden><div><b id="pt2" role="status"></b><button class="big" id="pv">Installer</button><button id="pz">Vider</button></div></div>
+<main><div id="cats" role="group" aria-label="Filtrer"></div><div class="lh"><h2 id="lt">Liste</h2><button id="cl">Copier la liste</button></div><div id="list"></div><p id="more"></p></main></div>
+<style>
+#vp{max-width:1240px;margin:auto;padding:16px 16px 72px}#vp>p{max-width:70ch;color:var(--dim);margin:0 0 16px}#vp h1{margin-bottom:8px}
+#pt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}#pt button,.cp{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:none;font-weight:600;cursor:pointer}#pt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:0 0 40px;padding:0;list-style:none}
+#map button{width:100%;height:100%;min-height:104px;padding:12px;border:0;border-radius:4px;color:#fff;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px}#map b{font-size:17px;line-height:1.2;font-weight:800}#map small{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:820px){#map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.st{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:12px 40px;padding:28px 0;border-top:3px solid var(--k);scroll-margin-top:12px}@media(max-width:820px){.st{grid-template-columns:minmax(0,1fr)}}
+.st h2{font-size:28px;margin-bottom:8px}.st p{margin:0 0 12px;max-width:62ch}.st h3{font-size:16px;margin:0 0 4px}.new{font-size:13px;font-weight:600;color:var(--dim)}
+.st ul{list-style:none;margin:0 0 20px;padding:0}.st li{padding:10px 0;border-bottom:1px solid var(--line)}.st li button{border:0;background:none;padding:0;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer;overflow-wrap:anywhere;text-align:left}.st li span{display:block;font-size:15px}.st li em{font-style:normal;font-size:13px;color:var(--dim);margin-left:8px}.st code{font:14px/1.5 ui-monospace,Consolas,monospace;background:var(--field);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+.pr{background:var(--field);border-radius:8px;padding:14px 16px}.pr p{margin:0 0 10px;white-space:pre-wrap}.cp{background:var(--bg)}
+#dup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 40px}#dup h3{margin:0 0 4px;font-size:18px}#dup p{margin:0;max-width:60ch}
+</style>
+<section id="vp" hidden><h1>Quoi utiliser à chaque étape</h1><p>Tu avais cité six étapes. J'en ai ajouté quatre : cadrer l'idée, planifier, tester et sécuriser, puis suivre après la mise en ligne. Le setup vient après le besoin, car le besoin décide de la stack.</p>
+<div id="pt" role="group" aria-label="Type de projet"></div><ol id="map"></ol><div id="steps"></div>
+<h2 style="margin-top:32px">Quand plusieurs skills font la même chose</h2><div id="dup"></div></section>
+<style>
+#vi{max-width:900px;margin:auto;padding:16px 16px 72px}#vi h1{margin-bottom:8px}#vi>p{max-width:66ch;color:var(--dim);margin:0 0 20px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.seg button,.cb button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-weight:600;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#is{list-style:none;margin:28px 0 0;padding:0}#is>li{border-top:3px solid var(--k);padding:20px 0 28px}#is h2{font-size:24px;margin-bottom:8px}#is p{margin:0 0 12px;max-width:66ch}#is ul,#ih ul{margin:0 0 12px;padding-left:20px;max-width:66ch}#is code,#ih code{font:14px/1.5 ui-monospace,Consolas,monospace;background:var(--field);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+.cb{background:var(--field);border-radius:8px;padding:14px 16px;margin:0 0 14px}.cb pre{margin:0 0 12px;font:15px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.cb button.big{background:#0a5cff;border-color:#0a5cff;color:#fff}#ih h2{margin-top:8px}#ih details{border-bottom:1px solid var(--line)}#ih summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}#vi a{color:inherit;font-weight:600}
+</style>
+<style>
+#vd{max-width:1240px;margin:auto;padding:16px 16px 72px}#vd h1{margin-bottom:8px}#vd>p{max-width:68ch;margin:0 0 12px;color:var(--dim)}#vd a{color:inherit;font-weight:600}
+#d3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:24px 0 40px;padding:0;list-style:none}#d3 li{padding:20px;border-radius:4px;color:#fff}#d3 b{display:block;font-size:22px;line-height:1.15;font-weight:800;margin-bottom:8px}@media(max-width:760px){#d3{grid-template-columns:minmax(0,1fr)}}
+.dg{border-top:3px solid var(--k);padding:20px 0 32px}.dg ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:24px 32px;list-style:none;margin:0;padding:0}.dg li{display:flex;flex-direction:column}.dg h3{font-size:19px;margin:0}.dg small{font-size:13px;color:var(--dim)}.dg li>p{margin:6px 0 10px}.dg .cb{margin:auto 0 0}.dg .cb p{margin:0 0 10px;font-size:15px}
+#dh{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px 40px;margin-top:8px}#dh h2{margin-bottom:8px}#dh ol,#dh ul{margin:0 0 16px;padding-left:20px}#dh li{margin-bottom:6px}
+</style>
+<section id="vd" hidden><h1>Débuter sans coder</h1><p>Tout se passe dans l'application Claude, sur ordinateur ou sur téléphone. Rien à installer, aucune commande à taper, et la version gratuite suffit pour commencer.</p>
+<p>Un <b>skill</b> est un mode d'emploi que Claude suit pour bien faire une tâche. Un <b>connecteur</b> (ou MCP) lui donne accès à une de tes applications, avec ton accord.</p>
+<ol id="d3"><li style="background:#0b7d8a"><b>1. Tes documents</b>Word, Excel, PowerPoint et PDF sont déjà dans Claude. Demande, il crée le fichier.</li><li style="background:#0a5cff"><b>2. Ton agenda et tes emails</b>Connecte Google Agenda et Gmail pour préparer ta semaine et tes réponses.</li><li style="background:#c4247f"><b>3. Tes visuels</b>Connecte Canva pour une affiche, une invitation ou un post.</li></ol>
+<div id="dl"></div>
+<div id="dh"><div><h2>Ajouter un connecteur</h2><ol><li>Ouvre <b>Personnaliser</b> (Customize), puis <b>Connecteurs</b>.</li><li>Clique sur <b>+</b> et choisis l'application. La liste est aussi sur <a href="https://claude.ai/directory" target="_blank" rel="noopener">claude.ai/directory</a>.</li><li>Connecte-toi à ton compte et accepte les accès.</li></ol><h2>Activer les documents</h2><p>Dans <b>Paramètres</b>, puis <b>Capacités</b>, active la création de fichiers. Elle peut s'appeler « Code execution and file creation ».</p></div>
+<div><h2>Bons réflexes</h2><ul><li>Demande toujours à voir le résultat avant un envoi, une suppression ou une publication.</li><li>Ne connecte que les applications dont tu te sers.</li><li>Ne donne jamais un mot de passe ou un numéro de carte dans une conversation.</li><li>Vérifie les chiffres, les dates et les noms : Claude peut se tromper.</li><li>Si le résultat ne va pas, dis ce qui ne va pas. Pas besoin de tout recommencer.</li></ul></div></div></section>
+<section id="vi" hidden><h1>Installer les skills</h1><p>Tu veux seulement un ou deux skills ? Cherche-les dans le <a href="#graphe">graphe</a>, clique sur « Choisir », et la page te donne la commande. Ici, tu installes un ensemble complet.</p><p>Quatre étapes à suivre dans l'ordre. Tu copies une commande, tu la colles dans le terminal, tu appuies sur Entrée. Il faut un abonnement Claude payant : Claude Code n'est pas inclus dans la version gratuite. Tu ne codes pas ? L'onglet <a href="#debutant">Débutant</a> suffit, sans rien installer.</p>
+<div class="seg" id="so" role="group" aria-label="Ton ordinateur"></div><ol id="is"></ol>
+<div id="ih"><h2>Si ça bloque</h2>
+<details><summary>« claude » n'est pas reconnu</summary><p>Ferme le terminal et ouvre-en un nouveau. Si l'erreur revient sous Windows, colle cette commande, puis ouvre encore un nouveau terminal :</p><div class="cb"><pre id="pfix"></pre><button data-t="pfix">Copier</button></div></details>
+<details><summary>« node » ou « git » n'est pas reconnu</summary><p>Refais l'étape 1, puis ouvre un nouveau terminal. L'ancien ne voit pas les programmes installés après son ouverture.</p></details>
+<details><summary>Windows demande si je veux coller plusieurs lignes</summary><p>C'est normal à l'étape 3 : la commande contient le script d'installation complet. Accepte de coller.</p></details>
+<details><summary>Le résumé affiche des échecs</summary><p>Relance l'étape 3. Ce qui est déjà installé est sauté, seuls les échecs sont repris. Si un nom échoue encore, son auteur a sans doute déplacé ou supprimé le skill.</p></details>
+<details><summary>« npx » affiche une erreur</summary><p>Refais l'étape 1, puis ouvre un nouveau terminal : <code>npx</code> arrive avec Node.js.</p></details>
+<details><summary>Des skills du guide projet manquent</summary><p>Ceux dont la source est « compte claude.ai » (par exemple <code>break-my-app</code> ou <code>design-sans-slop</code>) ne sont pas dans le script. Cherche-les dans le <a href="#graphe">graphe</a> et clique sur « Choisir ».</p></details></div></section>
+
+<script src="local.js"></script>
+<script>{
+const K={secu:['Sécurité','#e6261f'],mkt:['Commercial et marketing','#ff8a00'],seo:['SEO et visibilité','#d9a800'],tok:['Optimisation des tokens','#00a05a'],des:['Design et UI','#e0379b'],ani:['Animation et 3D','#8a4be8'],lan:['Langages et frameworks','#0a5cff'],met:['Méthode et conception','#0097b2'],tes:['Tests et revue de code','#5f8f00'],age:['Agents et orchestration','#b0592a'],dat:['Data et IA','#3f7fc4'],inf:['Git, infra et réseau','#6b7280'],doc:['Documents et recherche','#009e8e'],med:['Métiers','#a8324f'],out:['Outils du poste','#8d8a5b']};
+// categorie inconnue : creee par l'utilisateur, son nom sert de cle et donne sa couleur
+const cat0=Object.keys(K),look=c=>{if(!Object.hasOwn(K,c)){let h=0;for(const x of c)h=(h*31+x.codePointAt(0))%360;K[c]=[c,`hsl(${h} 65% 48%)`]}return K[c]};
+const REP=/^\w[\w.-]*\/\w[\w.-]*$/,NOM=/^\w[\w.-]*$/,PAN=new Map();
+let ALL=[],kind='',BASE=[],OV=new Map(),db=null,ready=false,ed=null,busy=false;
+const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)');
+let R0=300,N=[],H=[],mode='c',cat='',src='',q='',sel=null,hov=null,rx=-.25,ry=.4,zoom=1,spin=!still.matches,W=0,Ht=0,ink,bg,drag=null,moved=0,last=0,pt=new Map(),pinch=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),GA=Math.PI*(3-Math.sqrt(5));
+const fib=(i,n)=>{const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y);return[Math.cos(i*GA)*r,y,Math.sin(i*GA)*r]};
+const flat=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+// tous les mots tapes doivent se trouver dans le nom, la source, la categorie ou la description
+const match=n=>(!cat||n.c===cat)&&(!src||n.s===src)&&(!q||flat(q).split(/\s+/).every(w=>n.k.includes(w)));
+function layout(){
+  const m=new Map();for(const n of N){const k=mode==='c'?n.c:n.s;m.has(k)||m.set(k,[]);m.get(k).push(n)}
+  const big=[...m].sort((a,b)=>b[1].length-a[1].length);
+  // alterne grands et petits groupes pour equilibrer la sphere
+  const o=[];while(big.length){o.push(big.shift());if(big.length)o.push(big.pop())}
+  const cs=o.map(([k,a],i)=>({k,a,r:16+13*Math.cbrt(a.length)*(1+a.length/900),p:fib(i,o.length).map(v=>v*200)}));
+  for(let t=0;t<200;t++)for(const a of cs){for(const b of cs)if(a!==b){const d=a.p.map((v,i)=>v-b.p[i]),L=Math.hypot(...d)||1,x=a.r+b.r+14-L;if(x>0)a.p=a.p.map((v,i)=>v+d[i]/L*x*.3)}a.p=a.p.map(v=>v*.992)}
+  const lo=[0,1,2].map(i=>Math.min(...cs.map(c=>c.p[i]-c.r))),hi=[0,1,2].map(i=>Math.max(...cs.map(c=>c.p[i]+c.r)));for(const c of cs)c.p=c.p.map((v,i)=>v-(lo[i]+hi[i])/2);
+  R0=Math.max(...cs.map(c=>Math.hypot(...c.p)+c.r));
+  H=cs.map(({k,a,r,p})=>{const h={k,n:a.length,r,x:p[0],y:p[1],z:p[2],label:mode==='c'?K[k][0]:k,col:mode==='c'?K[k][1]:null};
+    a.forEach((n,i)=>{const f=fib(i,a.length),R=r*(.45+.55*((i*7919)%101)/100);n.h=h;n.t=[p[0]+f[0]*R,p[1]+f[1]*R,p[2]+f[2]*R];if(!n.p||still.matches)n.p=[...n.t]});return h});
+}
+function size(){const b=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=b.width;Ht=b.height;cv.width=W*d;cv.height=Ht*d;g.setTransform(d,0,0,d,0,0);draw()}
+function theme(){const s=getComputedStyle(document.body);ink=s.color;bg=s.backgroundColor;draw()}
+function proj(x,y,z){const cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx),X=x*cy+z*sy,Z=z*cy-x*sy,Y=y*cx-Z*sx,Q=Z*cx+y*sx,f=4*R0/(4*R0+Q),s=Math.min(W*.5,Ht*.58)/R0*zoom*f;return[W/2+X*s,Ht/2+Y*s,Q,s]}
+function draw(){
+  if(!W||!N.length)return;g.clearRect(0,0,W,Ht);
+  for(const h of H)h.v=proj(h.x,h.y,h.z);
+  for(const n of N){n.v=proj(...n.p);n.on=match(n)}
+  g.lineWidth=.7;for(const n of N){g.globalAlpha=n.on?.26:.04;g.strokeStyle=K[n.c][1];g.beginPath();g.moveTo(n.h.v[0],n.h.v[1]);g.lineTo(n.v[0],n.v[1]);g.stroke()}
+  if(sel)for(const n of N)if(n!==sel&&n.n===sel.n){g.globalAlpha=1;g.strokeStyle=ink;g.lineWidth=2;g.beginPath();g.moveTo(sel.v[0],sel.v[1]);g.lineTo(n.v[0],n.v[1]);g.stroke()}
+  for(const n of [...N].sort((a,b)=>b.v[2]-a.v[2])){const r=Math.max(2,Math.min(9,4*n.v[3]));g.globalAlpha=n.on?Math.max(.45,Math.min(1,.8-n.v[2]/R0*.4)):.09;g.fillStyle=g.strokeStyle=K[n.c][1];g.beginPath();if(n.ty==='mcp'){const a=r*1.35;g.rect(n.v[0]-a,n.v[1]-a,2*a,2*a);if(n.st===0){g.lineWidth=1.8;g.fillStyle=bg;g.fill();g.stroke()}else g.fill()}else{g.arc(n.v[0],n.v[1],r,0,7);g.fill()}if(n===sel||n===hov){g.globalAlpha=1;g.lineWidth=2.5;g.strokeStyle=ink;g.beginPath();g.arc(n.v[0],n.v[1],r+4,0,7);g.stroke()}}
+  const box=[];g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  const text=(s,x,y,f,c,a,force)=>{g.font=f;const w=g.measureText(s).width/2+4;x=Math.max(w+4,Math.min(W-w-4,x));if(!force&&box.some(b=>Math.abs(b[0]-x)<b[2]+w&&Math.abs(b[1]-y)<19))return;box.push([x,y,w]);g.globalAlpha=a;g.lineWidth=5;g.strokeStyle=bg;g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)};
+  const f=hov||sel;if(f)text(f.n,f.v[0],f.v[1]-18,'800 15px Figtree,sans-serif',ink,1,1);
+  for(const h of [...H].sort((a,b)=>a.v[2]-b.v[2])){const on=N.some(n=>n.h===h&&n.on);if(on)text(h.label+' '+h.n,h.v[0],h.v[1],'800 '+(W<600?13:15)+'px Figtree,sans-serif',ink,1)}
+  const vis=N.filter(n=>n.on);if(vis.length<=90||zoom>2.4)for(const n of vis.sort((a,b)=>a.v[2]-b.v[2]).slice(0,60))text(n.n,n.v[0],n.v[1]+13,'400 13px Figtree,sans-serif',ink,.9);
+  g.globalAlpha=1;
+}
+function tick(t){const d=Math.min(50,t-last);last=t;let go=false;
+  if(spin&&!drag&&!hov&&document.visibilityState==='visible'){ry+=d*.00012;go=true}
+  for(const n of N){for(let i=0;i<3;i++){const e=n.t[i]-n.p[i];if(Math.abs(e)>.1){n.p[i]+=e*.1;go=true}}}
+  if(go)draw();requestAnimationFrame(tick)}
+const near=e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let m=null,D=e.pointerType==='touch'?22:12;for(const n of N)if(n.on){const d=Math.hypot(n.v[0]-x,n.v[1]-y);if(d<D){D=d;m=n}}return m};
+const setZ=z=>{zoom=Math.max(.5,Math.min(6,z));draw()};
+function pick(n){sel=n;const o=n?ALL.filter(m=>m!==n&&m.n===n.n).map(m=>m.s):[];
+  $('card').innerHTML=n?`<b>${esc(n.n)}</b><p>${esc(n.d||'Pas de description')}</p><small>${n.ty==='mcp'?'MCP':'Skill'}, ${esc(K[n.c][0])}, source : ${esc(n.s)}${o.length?'<br>Aussi présent dans : '+esc(o.join(', ')):''}${n.st===0?'<br>À connecter avec /mcp dans Claude Code':''}${dit(n)?'<br>'+dit(n):''}</small><p>${lien(n)}</p>${peut(n)?'<div><button id="ci">Installer</button></div>':''}${ready?'<div><button id="ce">Modifier</button><button id="cd">Supprimer</button></div>':''}`:'';draw()}
+// ---- depot, choix et commande d'installation ----
+// controles stricts : ces valeurs finissent dans une commande a coller
+const url=n=>REP.test(n.r||'')?`https://github.com/${n.r}${n.pa&&/^[\w./-]+$/.test(n.pa)?`/tree/HEAD/${n.pa}`:''}`:n.w==='connecteur'?'https://claude.ai/directory':'';
+const lien=n=>url(n)?`<a href="${esc(url(n))}" target="_blank" rel="noopener">${n.r?'Voir sur GitHub':'Ajouter dans Claude'}</a>`:'';
+const peut=n=>!!(n.x||n.g||n.a);
+const dit=n=>n.w==='connecteur'?'':n.g?`Installe tout le plugin ${esc(n.g[0].split('@')[0])}`:peut(n)?'':({natif:'Déjà dans Claude, rien à installer',perso:'Créé par Alex, pas encore en ligne',fusion:'Fusionné par son auteur dans un autre skill',perdu:"Pas d'installation possible : dépôt inconnu ou skill retiré"}[n.w]||"Pas d'installation : ajoute son dépôt GitHub avec « Modifier »");
+const choix=n=>{const o=PAN.has(key(n.s,n.n));return(peut(n)?`<button data-a="${n.i}" aria-pressed="${o}" aria-label="${o?'Retirer':'Choisir'} ${esc(n.n)}">${o?'Choisi':'Choisir'}</button>`:'')+(dit(n)?`<span>${dit(n)}</span>`:'')};
+function prendre(n){const k=key(n.s,n.n);let t='';if(PAN.has(k))PAN.delete(k);else{if(n.x)for(const j of PAN.keys()){const o=ALL.find(m=>key(m.s,m.n)===j);if(o?.x&&o.n===n.n){PAN.delete(j);t=` ${n.n} remplace celui de ${o.s}, qui a le même nom.`}}PAN.set(k,1)}
+  document.querySelectorAll('#list [data-a]').forEach(b=>{const m=N[b.dataset.a],o=PAN.has(key(m.s,m.n));if((b.getAttribute('aria-pressed')==='true')!==o){b.setAttribute('aria-pressed',o);b.textContent=o?'Choisi':'Choisir';b.setAttribute('aria-label',(o?'Retirer ':'Choisir ')+m.n)}});barre(t);keep()}
+function barre(t=''){$('pan').hidden=!PAN.size||$('vg').hidden;$('pt2').textContent=`${PAN.size} ${PAN.size>1?'éléments choisis':'élément choisi'}.${t}`;document.body.style.paddingBottom=$('pan').hidden?'':'90px'}
+const pris=()=>ALL.filter(n=>PAN.has(key(n.s,n.n)));
+const MC={sculta:()=>`claude mcp add --scope user sculta -- ${os==='win'?'cmd /c ':''}npx -y -p sculta-3d@0.5.0 sculta-mcp`,manyfast:()=>'claude mcp add --transport http --scope user manyfast https://api.manyfast.io/mcp',monid:()=>'claude mcp add --transport http --scope user monid https://mcp.monid.ai/v1'};
+// une seule ligne, valable dans PowerShell comme dans bash. npx.cmd evite le blocage des scripts .ps1 sous Windows
+function commande(l){const x=new Map(),o=[],g=new Map();for(const n of l){if(n.x)x.set(n.x,[...(x.get(n.x)||[]),n.n]);else if(n.g)g.set(n.g[0],n.g[1]);else if(n.a&&Object.hasOwn(MC,n.n))o.push(MC[n.n]())}
+  const c=[...x].map(([d,a])=>`${os==='win'?'npx.cmd':'npx'} -y skills@1.12.2 add ${d} --skill ${a.join(' ')} -g -a claude-code -y --copy --no-telemetry`);
+  for(const d of new Set(g.values()))c.push('claude plugin marketplace add '+d);for(const i of g.keys())c.push(`claude plugin install ${i} --scope user`);return[...c,...o].join('; ')}
+function panneau(){const l=pris();if(!l.length){$('pdl').close();return}
+  $('pl').innerHTML=l.map((n,i)=>`<li><span><b>${esc(n.n)}</b><small>${n.ty==='mcp'?'MCP':'Skill'}, ${esc(n.s)}${n.g?', '+dit(n).toLowerCase():''}</small></span><button data-x="${i}" aria-label="Retirer ${esc(n.n)}">Retirer</button></li>`).join('');
+  $('po').innerHTML=Object.entries(OS).map(([k,v])=>`<button data-os="${k}" aria-pressed="${k===os}">${v}</button>`).join('');$('pc').textContent=commande(l);
+  $('pn').textContent=(l.some(n=>n.g)?"Certains skills ont besoin des autres fichiers de leur plugin : la commande installe le plugin entier. ":'')+(l.some(n=>n.a||n.ty==='mcp')?'Pour les MCP, tape /mcp dans Claude Code et connecte-toi.':'');$('pn').hidden=!$('pn').textContent;
+  $('pdl').open||$('pdl').showModal()}
+$('pv').onclick=panneau;$('px').onclick=()=>$('pdl').close();$('pi').onclick=()=>$('pdl').close();$('pz').onclick=()=>{PAN.clear();lists();barre();keep()};
+$('pl').onclick=e=>{const b=e.target.closest('button');if(b){prendre(pris()[b.dataset.x]);panneau()}};
+$('po').onclick=e=>{const b=e.target.closest('button');if(b){os=b.dataset.os;inst();panneau();$('po').querySelector('[aria-pressed=true]').focus()}};
+$('pk').onclick=async()=>{const b=$('pk');try{await navigator.clipboard.writeText($('pc').textContent);b.textContent='Copié'}catch{b.textContent='Copie refusée, sélectionne le texte'}setTimeout(()=>b.textContent='Copier la commande',1800)};
+// regroupe comme la carte : par categorie ou par source
+function groups(l){const m=new Map();for(const n of l){const k=mode==='c'?n.c:n.s;m.has(k)||m.set(k,[]);m.get(k).push(n)}return[...m].map(([k,a])=>[k,mode==='c'?K[k][0]:k,a.sort((x,y)=>x.n.localeCompare(y.n))]).sort((x,y)=>y[2].length-x[2].length)}
+const plain=()=>groups(N.filter(match)).map(([,t,a])=>`${t} (${a.length})\n`+a.map(n=>`- ${n.n} [${n.ty==='mcp'?'MCP':'skill'}, ${n.s}] : ${n.d||'pas de description'}${url(n)?' '+url(n):''}`).join('\n')).join('\n\n');
+$('cl').onclick=async()=>{const b=$('cl');try{await navigator.clipboard.writeText(plain());b.textContent='Copié'}catch{b.textContent='Copie refusée par le navigateur'}setTimeout(()=>b.textContent='Copier la liste',1800)};
+function lists(){
+  const by=(k)=>N.reduce((m,n)=>(m[n[k]]=(m[n[k]]||0)+1,m),{}),c=by(mode==='c'?'c':'s'),cur=mode==='c'?cat:src;
+  $('cats').innerHTML=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<button data-k="${esc(k)}" aria-pressed="${k===cur}"><i style="background:${mode==='c'?K[k][1]:'var(--dim)'}"></i><span>${esc(mode==='c'?K[k][0]:k)}</span><span>${v}</span></button>`).join('');
+  const l=N.filter(match);
+  $('lt').textContent=l.length+(l.length>1?' éléments dans la liste':' élément dans la liste');
+  $('list').innerHTML=groups(l).map(([k,t,a])=>`<section style="--k:${mode==='c'?K[k][1]:'var(--ink)'}"><h3>${esc(t)}, ${a.length}</h3><ul>${a.map(n=>`<li><div><button data-i="${n.i}">${esc(n.n)}</button><small>${n.ty==='mcp'?'MCP':'Skill'}, ${esc(mode==='c'?n.s:K[n.c][0])}${n.st===0?', à connecter':''}</small></div><div><p>${esc(n.d||'Pas de description')}</p><div class="go">${lien(n)}${choix(n)}</div></div></li>`).join('')}</ul></section>`).join('');
+  $('more').innerHTML=l.length?'':`Rien ne correspond ici.${q?` Cherche « ${esc(q)} » ailleurs : <a href="https://github.com/search?type=repositories&q=${encodeURIComponent('claude skill '+q)}" target="_blank" rel="noopener">sur GitHub</a> ou parcours <a href="https://www.skills.sh/" target="_blank" rel="noopener">skills.sh</a>, un catalogue public. Vérifie l'auteur avant d'installer.`:''}`;$('cl').disabled=!l.length;
+}
+function setMode(m){mode=m;cat=src='';$('mc').setAttribute('aria-pressed',m==='c');$('mp').setAttribute('aria-pressed',m==='s');layout();lists();draw()}
+const F=['fn','fs','fc','fk','fd','ft','fr'],keep=()=>window.claude?.hot?.snapshot?.(()=>({mode,cat,src,q,kind,pt:pj,pan:[...PAN.keys()],form:$('dlg').open?{ed,v:F.map(i=>$(i).value)}:null}));
+const key=(s,n)=>s+'|'+n;
+// identifiant de document stable et valide, quel que soit le nom
+const did=k=>{let a=0xdeadbeef,b=0x41c6ce57;for(const x of k){const c=x.codePointAt(0);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}return 'k'+(a>>>0).toString(36)+(b>>>0).toString(36)};
+const say=t=>$('msg').textContent=t;
+function build(){
+  const old=new Map(ALL.map(n=>[key(n.s,n.n),n])),m=new Map(BASE.map(n=>[key(n.s,n.n),n]));
+  for(const o of OV.values()){const k=key(o.s,o.n),b=m.get(k);if(o.del)m.delete(k);else m.set(k,{...b,n:o.n,s:o.s,c:o.c,d:o.d,t:o.t,st:o.st,...(REP.test(o.r||'')&&o.r!==b?.r?{r:o.r,p:0,g:0,w:0,x:o.t==='mcp'?0:o.r}:{})})}
+  const sk=sel&&key(sel.s,sel.n);
+  ALL=[...m.values()].map(n=>{look(n.c);const ty=n.t==='mcp'?'mcp':'skill';return{n:n.n,s:n.s,c:n.c,d:n.d,ty,st:n.st,r:n.r,pa:n.p,x:NOM.test(n.n)&&n.x,g:n.g,w:n.w,m:n.m,a:n.a,k:flat([n.n,n.s,ty,K[n.c][0],n.d,n.r].join(' ')),p:old.get(key(n.s,n.n))?.p}});for(const k of PAN.keys())if(!ALL.some(n=>key(n.s,n.n)===k))PAN.delete(k);
+  narrow();const sk1=ALL.filter(n=>n.ty==='skill'),mc1=ALL.filter(n=>n.ty==='mcp'),g2=new Set(ALL.map(n=>n.s)),names={};sk1.forEach(n=>(names[n.n]??=new Set).add(n.s));
+  $('ttl').textContent=`${sk1.length} skills et ${mc1.length} MCP`;
+  $('sub').textContent=`Les ronds sont des skills, les carrés des MCP (vides s'ils restent à connecter : ${mc1.filter(n=>n.st===0).length}). ${sk1.filter(n=>n.s==='ecc').length} skills viennent du seul plugin ecc, et ${Object.values(names).filter(x=>x.size>1).length} noms existent dans plusieurs sources. Glisse pour tourner, molette ou pincement pour zoomer, clique sur un point pour le lire.`;
+  $('srcs').innerHTML=[...g2].sort().map(x=>`<option value="${esc(x)}">`).join('');
+  {const h=ALL.find(n=>n.m&&n.x);$('gh').hidden=!h;if(h)$('gh').innerHTML=`Tout est aussi <a href="https://github.com/${h.x}" target="_blank" rel="noopener">sur GitHub</a>, avec les skills créés par Alex.`}
+  lists();barre();pick(sk?N.find(n=>key(n.s,n.n)===sk)||null:null);guide();
+}
+// ne garde que le type choisi, puis replace les points
+function narrow(){N=ALL.filter(n=>!kind||(kind==='moi'?n.m:n.ty===kind));N.forEach((n,i)=>n.i=i);if(cat&&!N.some(n=>n.c===cat))cat='';if(src&&!N.some(n=>n.s===src))src='';hov=null;layout()}
+$('kd').onchange=e=>{kind=e.target.value;narrow();pick(null);lists();keep()};
+async function put(o){const r=db.doc('skills/'+did(key(o.s,o.n)));for(let t=0;;t++)try{return await r.set(o)}catch(e){if(t>4||!['resource_exhausted','unavailable'].includes(e?.code))throw e;await new Promise(f=>setTimeout(f,600*2**t+Math.random()*300))}}
+const why=e=>e?.code==='quota_exceeded'?'La sauvegarde est pleine.':e?.code==='invalid_argument'?"Tu n'as pas le droit de modifier ce graphe.":"L'enregistrement a échoué. Réessaie dans un instant.";
+async function drop(n){const k=key(n.s,n.n);if(BASE.some(b=>key(b.s,b.n)===k))await put({n:n.n,s:n.s,del:true});else await db.doc('skills/'+did(k)).delete()}
+function form(n){ed=n?{n:n.n,s:n.s,st:n.st}:null;$('dt').textContent=n?'Modifier':'Ajouter';$('err').textContent='';
+  $('fc').innerHTML=Object.entries(K).map(([k,v])=>`<option value="${esc(k)}">${esc(v[0])}</option>`).join('')+'<option value="+">Nouvelle catégorie</option>';
+  $('ft').value=n?.ty||(kind==='mcp'?kind:'skill');$('fn').value=n?.n||'';$('fs').value=n?.s||'dossier skills';$('fc').value=n?.c||cat||cat0[0];$('fk').value='';$('fd').value=n?.d||'';$('fr').value=n?.r||'';$('ncl').hidden=true;$('dlg').showModal();keep()}
+$('add').onclick=()=>form(null);$('cx').onclick=()=>$('dlg').close();$('dlg').onclose=()=>keep();$('dlg').oninput=()=>{$('ncl').hidden=$('fc').value!=='+';keep()};
+$('fm').onsubmit=async e=>{e.preventDefault();if(busy)return;const n=$('fn').value.trim(),s2=$('fs').value.trim(),nk=$('fk').value.trim(),neuf=$('fc').value==='+',c=neuf?(Object.keys(K).find(k=>K[k][0].toLowerCase()===nk.toLowerCase())||nk):$('fc').value;
+  const er=t=>$('err').textContent=t;if(!n||!s2)return er('Le nom et la source sont obligatoires.');if(!c)return er('Donne un nom à la nouvelle catégorie.');
+  const r=/^(?:https?:\/\/)?(?:www\.)?(?:github\.com\/)?([^/\s]+\/[^/\s#?]+?)(?:\.git)?(?:[/#?].*)?$/.exec($('fr').value.trim())?.[1]||'';if($('fr').value.trim()&&!REP.test(r))return er('Le dépôt doit ressembler à auteur/depot, ou être une adresse github.com.');
+  if((!ed||key(ed.s,ed.n)!==key(s2,n))&&ALL.some(x=>x.n===n&&x.s===s2))return er('Ce nom existe déjà dans cette source.');
+  busy=true;try{const o={n,s:s2,c,d:$('fd').value.trim(),t:$('ft').value};if(r)o.r=r;if(o.t==='mcp'&&ed?.st!==undefined)o.st=ed.st;await put(o);if(ed&&key(ed.s,ed.n)!==key(s2,n))await drop(ed);$('dlg').close();say('Enregistré : '+n)}catch(x){er(why(x))}busy=false};
+$('card').onclick=async e=>{if(!sel)return;if(e.target.id==='ci'){PAN.has(key(sel.s,sel.n))||prendre(sel);panneau()}if(e.target.id==='ce')form(sel);
+  if(e.target.id==='cd'){if(e.target.dataset.ok){const n=sel;try{await drop(n);say('Supprimé du graphe : '+n.n)}catch(x){say(why(x))}}else{e.target.dataset.ok=1;e.target.textContent='Confirmer la suppression'}}};
+const G=[['secu',/secur|hipaa|hardening|blindage/],['seo',/^seo|seo$|sitemap|schema-markup/],['tok',/caveman|ponytail|token|context-budget/],['ani',/anim|motion|gsap|three|3d|video|webgl/],['des',/design|^ui|ux|figma|css|font|loader|slop/],['tes',/test|tdd|debug|review|verif|benchmark/],['inf',/deploy|docker|kubern|network|git|ci-cd|terraform/],['dat',/data|sql|ml-|pytorch|analytics/],['mkt',/market|sales|copy|ads|lead|email|pricing/],['doc',/doc|pdf|pptx|xlsx|writing|research/],['age',/agent|skill|mcp|orchestr/],['lan',/react|vue|java|python|swift|kotlin|rust|spring|laravel|patterns/]];
+// lit nom et description dans l'en-tete d'un SKILL.md
+const head=t=>{const m=/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/.exec(t)?.[1]||'',u=x=>(x||'').trim().replace(/^["']|["']$/g,'');return{n:u(/^name:\s*(.+)$/m.exec(m)?.[1]),d:u(/^description:\s*(?:[>|][-+]?\s*\n)?(.+(?:\r?\n[ \t]+.+)*)/m.exec(m)?.[1]).replace(/\s+/g,' ').slice(0,300)}};
+const from=p=>{let m;if(/(^|\/)\.trash\//.test(p))return null;if(m=/(?:^|\/)cache\/[^/]+\/([^/]+)\/[^/]+\/(?:\.claude\/)?skills\//.exec(p))return m[1];if(/(^|\/)cache\//.test(p)||/(^|\/)marketplaces\//.test(p)||/(^|\/)node_modules\//.test(p))return null;return /(^|\/)synced\//.test(p)?'compte claude.ai':'dossier skills'};
+$('imp').onclick=()=>$('dir').click();
+$('dir').onchange=async e=>{const fs=[...e.target.files].filter(f=>/(^|\/)SKILL\.md$/.test(f.webkitRelativePath||f.name));e.target.value='';if(!fs.length)return say('Aucun fichier SKILL.md dans ce dossier.');if(busy)return;busy=true;$('imp').disabled=true;
+  const add=new Map();for(const f of fs){const p=f.webkitRelativePath,s2=from(p);if(!s2)continue;const h=head(await f.text()),n=h.n||p.split('/').at(-2),k=key(s2,n);if(ALL.some(x=>key(x.s,x.n)===k)||OV.get(did(k))?.del)continue;add.set(k,{n,s:s2,c:(G.find(g=>g[1].test(n))||['À classer'])[0],d:h.d})}
+  let i=0;try{for(const o of add.values()){say(`Import ${++i} sur ${add.size}`);await put(o)}say(add.size?`${add.size} skill${add.size>1?'s ajoutés':' ajouté'}. Vérifie leur catégorie.`:'Tout est déjà dans le graphe.')}catch(x){say(`${why(x)} ${i-1} sur ${add.size} importés.`)}busy=false;$('imp').disabled=false};
+const lock=v=>{$('add').disabled=$('imp').disabled=v};lock(true);
+async function link(d){
+  window.claude?.use?.('desktop').then(async a=>{const b=$('ins'),st=await a?.install?.state?.();if(st==='available'){b.hidden=false;b.onclick=()=>a.install.request().catch(()=>say("L'installation n'a pas abouti."))}}).catch(()=>{});
+  db=await window.claude?.use?.('db').catch(()=>null)||null;if(!db)return say('Lecture seule ici. Pour modifier, il faut être connecté et avoir les droits.');
+  const t=setTimeout(()=>say("La sauvegarde ne répond pas encore. Les modifications sont désactivées."),10000);
+  db.collection('skills').onSnapshot(z=>{OV=new Map(z.docs.map(x=>[x.id,x.data()]).filter(([,o])=>o&&typeof o.n==='string'&&typeof o.s==='string'&&(o.del||typeof o.c==='string')));
+    const first=!ready&&!z.metadata.fromCache;if(first){clearTimeout(t);ready=true;lock(false);say('Tes modifications sont enregistrées automatiquement.')}
+    build();if(first)window.claude.use('user').then(async u=>{if(await u?.canEdit?.()===false){ready=false;lock(true);$('edit').hidden=true;$('ro').hidden=false;$('dlg').open&&$('dlg').close();pick(sel)}}).catch(()=>{});if(first&&d?.form){form(null);ed=d.form.ed;if(ed)$('dt').textContent='Modifier';F.forEach((i,j)=>$(i).value=d.form.v[j]);$('ncl').hidden=$('fc').value!=='+'}},
+    ()=>{clearTimeout(t);ready=false;lock(true);say('Sauvegarde indisponible. Le graphe reste consultable.');pick(sel)});
+}
+$('mc').onclick=()=>{setMode('c');keep()};$('mp').onclick=()=>{setMode('s');keep()};
+$('rot').onclick=()=>{spin=!spin;$('rot').setAttribute('aria-pressed',spin)};$('rot').setAttribute('aria-pressed',spin);
+$('zi').onclick=()=>setZ(zoom*1.35);$('zo').onclick=()=>setZ(zoom/1.35);
+$('rz').onclick=()=>{rx=-.25;ry=.4;cat=src=q='';$('q').value='';pick(null);setZ(1);lists();keep()};
+$('q').oninput=e=>{q=e.target.value.trim().toLowerCase();lists();draw();keep()};
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(mode==='c')cat=cat===k?'':k;else src=src===k?'':k;pick(null);lists();keep()};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a){prendre(N[b.dataset.a]);return}pick(N[b.dataset.i]);$('stage').scrollIntoView({block:'center',behavior:still.matches?'auto':'smooth'})};
+cv.onpointerdown=e=>{pt.set(e.pointerId,e);cv.setPointerCapture(e.pointerId);drag=e;moved=0;pinch=0};
+cv.onpointermove=e=>{if(!drag){if(e.pointerType==='mouse'){const h=near(e);if(h!==hov){hov=h;cv.style.cursor=h?'pointer':'grab';draw()}}return}
+  const o=pt.get(e.pointerId);if(!o)return;pt.set(e.pointerId,e);
+  if(pt.size===2){const[a,b]=[...pt.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pinch)setZ(zoom*d/pinch);pinch=d;moved=99;return}
+  const dx=e.clientX-o.clientX,dy=e.clientY-o.clientY;moved+=Math.abs(dx)+Math.abs(dy);ry-=dx*.006;rx=Math.max(-1.5,Math.min(1.5,rx+dy*.006));draw()};
+const up=e=>{if(!pt.delete(e.pointerId))return;if(!pt.size){if(e.type==='pointerup'&&moved<6)pick(near(e));drag=null}pinch=0};cv.onpointerup=up;cv.onpointercancel=up;cv.onpointerleave=()=>{if(hov){hov=null;draw()}};
+cv.addEventListener('wheel',e=>{e.preventDefault();setZ(zoom*Math.exp(-e.deltaY*.0012))},{passive:false});
+// ---- guide projet ----
+const A='compte claude.ai',MP='mattpocock-skills',EC='ecc',DS='dossier skills',CO='connecteur claude.ai',LO='config Claude Code';
+let pj='web';try{pj=localStorage.getItem('pj')||'web'}catch{}
+const PT={web:'Site ou app web (Next.js, Supabase)',mob:'App mobile (Expo)',api:'API Java Spring'};
+// skill : [nom, source, usage, commande a taper si Claude ne le lance pas seul, types de projet]
+const ST=[
+{t:"Cadrer l'idée",k:'#0a5cff',m:'grill-me',neu:1,g:"Vérifier que l'idée tient avant d'y passer des semaines : pour qui, quel problème, qu'est-ce qui existe déjà.",ok:"tu peux dire en deux phrases à qui ça sert et ce que tu ne feras pas.",
+ u:[['grill-me',MP,"T'interroge sans relâche sur ton plan jusqu'à ce qu'il soit clair.",'/mattpocock-skills:grill-me']],
+ p:[['idea-refine',A,"À prendre à la place si l'idée est encore floue : il élargit les options, puis resserre."],['competitors',DS,"Pour comparer ton projet à l'existant."]],
+ c:[['Firecrawl',CO,'Chercher les concurrents et lire leurs pages.'],['Mobbin',CO,'Voir comment des apps connues traitent le même problème.','',['web','mob']]],
+ r:"J'ai une idée : [idée en deux phrases]. Cherche trois produits existants proches, puis questionne-moi une question à la fois sur la cible, le problème et ce qui est hors périmètre. Ne propose pas encore de solution technique."},
+{t:'Écrire le besoin',k:'#5b45d6',m:'to-spec',g:"Écrire ce que fait la v1, comment on sait que c'est réussi, et ce qui est exclu.",ok:"chaque fonctionnalité a des critères d'acceptation vérifiables et la liste « pas en v1 » existe.",
+ u:[['to-spec',MP,'Transforme la discussion précédente en spec et la range dans ton outil de suivi. À lancer dans la même conversation que le cadrage.','/mattpocock-skills:to-spec']],
+ p:[['egm-draft','egm',"Pour un gros sujet : rédige un document de conception section par section, à la suite de egm-brainstorm.",'/egm:egm-draft'],['egm-review-loop','egm',"Fait relire ce document par des agents sans contexte, qui cherchent les trous.",'/egm:egm-review-loop']],
+ c:[['manyfast',LO,"Alternative à to-spec : plan, fonctionnalités, parcours et wireframes au même endroit. En version gratuite, Claude Code peut lire le plan mais pas y écrire."],['Plane',CO,'Ranger la spec et le backlog avec le reste de tes projets.']],
+ r:"À partir de notre discussion, rédige la spec de la v1 : utilisateurs, parcours principal, fonctionnalités avec critères d'acceptation, données manipulées, et une section « Pas en v1 ». Signale ce qui reste à décider au lieu de l'inventer."},
+{t:'Préparer le projet',k:'#0b7d8a',m:{web:'websiteinit',mob:'claude-automation-recommender',api:'claude-automation-recommender'},g:"Créer le dépôt, choisir la stack, écrire le CLAUDE.md et brancher les bons outils.",ok:"le projet démarre en local, le CLAUDE.md est écrit et un premier commit est poussé.",
+ u:[['websiteinit',A,"Ton init de site : questionnaire, PRODUCT.md, DESIGN.md, graphify et checklist de lancement.",'',['web']],['claude-automation-recommender','claude-code-setup',"Lit le projet et recommande quelques hooks, skills et MCP. Ne modifie rien.",'/claude-code-setup:claude-automation-recommender'],['no-ai-attribution',A,"Garde tes commits et tes PR sans mention de Claude."]],
+ p:[['setup-pre-commit',MP,"Formatage, types et tests lancés avant chaque commit.",'',['web','mob']],['setup-matt-pocock-skills',MP,"À lancer une fois par dépôt avant to-spec et to-tickets : il leur dit où ranger les tickets.",'/mattpocock-skills:setup-matt-pocock-skills'],['docker-patterns',EC,"Environnement local avec Docker Compose, base de données comprise.",'',['api']],['security-scan',EC,"Contrôle ta configuration Claude Code après l'ajout de skills et de MCP."]],
+ c:[['Supabase',CO,'Créer la base et l\'authentification.','',['web','mob']],['Vercel',CO,"Relier le dépôt à l'hébergement.",'',['web']]],
+ r:"Prépare ce dépôt pour le projet décrit dans [fichier de spec]. Propose d'abord la stack et l'arborescence, attends mon accord, puis crée le squelette, le CLAUDE.md et un README avec les commandes. Pas de fonctionnalité pour l'instant."},
+{t:'Maquetter',k:'#c4247f',m:{web:'design-sans-slop',mob:'design-sans-slop',api:'archify'},g:{web:"Valider la structure et le style des écrans avant de coder.",mob:"Valider la structure et le style des écrans avant de coder.",api:"Sans interface, la maquette est le contrat de l'API et le schéma des échanges."},ok:{web:"les écrans du parcours principal sont validés, avec leurs états vide, chargement et erreur.",mob:"les écrans du parcours principal sont validés, avec leurs états vide, chargement et erreur.",api:"le contrat OpenAPI est relu et chaque critère d'acceptation a son endpoint."},
+ u:[['design-sans-slop',A,"Fixe les règles, part de wireframes, puis propose plusieurs styles.",'',['web','mob']],['loaders-ux',A,"Choisit le bon état de chargement pour chaque écran.",'',['web','mob']],['archify',A,"Schémas d'architecture, de séquence et de base de données.",'',['api']],['contract-first',EC,"Écrit un contrat OpenAPI qui fait référence pour le front et le back.",'',['api']]],
+ p:[['hallmark',DS,"Pour une nouvelle page web qui a besoin d'un style marqué.",'',['web']],['refonte-site-commerce',A,"À la place, si tu refais le site d'un commerce existant.",'',['web']],['paint','genjutsu',"Direction artistique complète et design system.",'',['mob']],['figma-design-to-code','figma',"Passer d'une maquette Figma au code.",'',['web','mob']]],
+ c:[['Mobbin',CO,"Références d'écrans réels.",'',['web','mob']],['Figma',CO,"Dessiner la maquette et la relire ensuite depuis le code.",'',['web','mob']],['draw.io',CO,'Schémas à retoucher à la main.','',['api']]],
+ r:{web:"Avec design-sans-slop, cherche trois références sur Mobbin pour [type d'écran] et montre-moi les captures. Fais ensuite les wireframes du parcours principal, sans couleur. J'attends de valider avant le style.",mob:"Avec design-sans-slop, cherche trois références iOS sur Mobbin pour [type d'écran] et montre-moi les captures. Fais ensuite les wireframes du parcours principal, sans couleur. J'attends de valider avant le style.",api:"À partir de la spec, écris le contrat OpenAPI : endpoints, schémas, codes d'erreur, pagination et droits. Ajoute un diagramme de séquence du cas principal. Pas de code Java pour l'instant."}},
+{t:'Planifier',k:'#a34b12',m:'to-tickets',neu:1,g:"Découper le travail en petites tâches livrables, dans le bon ordre, et noter les choix d'architecture.",ok:"chaque ticket tient dans une session et on sait lequel bloque lequel.",
+ u:[['to-tickets',MP,"Découpe la spec en tickets avec leurs dépendances.",'/mattpocock-skills:to-tickets'],['documentation-and-adrs',A,"Garde une trace courte des décisions et de leurs raisons."]],
+ p:[['blueprint',EC,"Pour un projet long : un plan par étapes, chacune de la taille d'une PR."],['api-and-interface-design',A,"Avant de figer une API ou une frontière entre modules."],['jpa-patterns',EC,"Entités, relations et index avant d'écrire le modèle.",'',['api']]],
+ c:[['Plane',CO,'Créer les tickets et les cycles.']],
+ r:"Découpe la spec en tickets qui livrent chacun quelque chose de testable. Pour chaque ticket : objectif, critères d'acceptation, dépendances. Montre-moi la liste avant de la créer dans Plane, projet [nom]."},
+{t:'Coder',k:'#12805c',m:'ponytail',g:"Avancer ticket par ticket, avec le moins de code possible.",ok:"le ticket fonctionne, ses tests passent et le commit ne contient rien d'autre.",
+ u:[['ponytail',A,"Le plus petit changement qui règle vraiment le problème."],['tdd',MP,"Écrit le test avant le code. Utile surtout pour la logique métier."]],
+ p:[['react-native-patterns',EC,"Navigation, données et stockage sécurisé avec Expo.",'',['mob']],['animate-expo',DS,"Animations natives qui restent fluides.",'',['mob']],['springboot-patterns',EC,"Couches, REST, cache et accès aux données.",'',['api']],['springboot-tdd',EC,"Tests JUnit, MockMvc et Testcontainers.",'',['api']],['cast','genjutsu',"Un moment animé sur une page, avec ton accord avant de coder.",'',['web']],['graphify',A,"Quand le projet grossit : retrouver le code concerné sans tout relire."],['caveman',A,"Réponses courtes pour économiser des tokens."],['diagnosing-bugs',MP,"Quand un bug résiste : chercher la cause avant de corriger."]],
+ c:[['Supabase',CO,'Migrations, requêtes et types.','',['web','mob']],['Figma',CO,"Relire la maquette pendant l'intégration.",'',['web','mob']],['Resend',CO,"Emails de l'application.",'',['web','mob']]],
+ r:"Prends le ticket [numéro]. Lis la spec et le code concerné, dis-moi en trois lignes ce que tu vas changer, puis code avec ponytail. Lance les tests et montre le résultat. Ne touche à rien hors du ticket."},
+{t:'Tester et sécuriser',k:'#b3261e',m:'break-my-app',neu:1,g:"Chercher ce qui casse, et ce qu'un inconnu pourrait lire ou modifier, avant les utilisateurs.",ok:"il ne reste aucun FAIL sur les paiements, les comptes et l'accès aux données.",
+ u:[['break-my-app',A,"40 tests d'usage réel : paiement, comptes, saisie, réseau, écrans.",'',['web','mob']],['blindage-app',A,"Attaques plus poussées : sessions, RLS, JWT, OAuth, cache."],['springboot-security',EC,"Droits, validation, CSRF et secrets côté Spring.",'',['api']],['springboot-verification',EC,"Build, analyse statique, tests, couverture et scan des dépendances.",'',['api']]],
+ p:[['e2e-testing',EC,"Tests Playwright du parcours principal.",'',['web']],['security-audit',DS,"Audit complet avant une mise en ligne sensible."]],
+ c:[['playwright','plugin playwright',"Rejouer le parcours dans un vrai navigateur.",'',['web']],['chrome-devtools','plugin ecc',"Console, réseau et performance.",'',['web']],['Supabase',CO,"Alertes de sécurité et tables sans RLS.",'',['web','mob']]],
+ r:{web:"Lance break-my-app puis blindage-app sur ce projet. Un seul rapport : FAIL et RISKY d'abord, avec le fichier concerné. Vérifie aussi les alertes de sécurité Supabase. Ne corrige rien avant mon accord.",mob:"Lance break-my-app puis blindage-app sur ce projet. Un seul rapport : FAIL et RISKY d'abord, avec le fichier concerné, puis la liste des tests à faire à la main sur mon téléphone. Ne corrige rien avant mon accord.",api:"Lance springboot-verification puis blindage-app sur ce projet. Un seul rapport : FAIL et RISKY d'abord, avec la classe concernée. Teste l'accès aux données avec deux comptes différents. Ne corrige rien avant mon accord."}},
+{t:'Relire',k:'#6a4a9c',m:'code-review',g:"Vérifier que le code fait ce que dit la spec, et qu'il reste simple. Dans une nouvelle conversation, pour un regard neuf.",ok:"les remarques bloquantes sont corrigées et la PR est lisible sans explication orale.",
+ u:[['code-review',MP,"Compare les changements aux règles du dépôt et à la spec d'origine."],['ponytail-review',A,"Logique, sécurité, charge, et lignes inutiles, expliqué simplement."]],
+ p:[['better',DS,"Relit un écran : accessibilité, textes, mise en page.",'',['web','mob']],['unslop-anything',DS,"Donne une note à l'interface et liste ce qui fait IA.",'',['web','mob']],['pr',MP,"Rédige la description de la PR."]],
+ c:[],
+ r:"Relis les changements depuis la branche main. Compare-les à la spec [fichier] et aux règles du CLAUDE.md. Classe les remarques : bloquant, à corriger, détail. Pour chaque remarque, donne le fichier, la ligne et la correction."},
+{t:'Déployer',k:'#1f4e8c',m:{web:'website-launch-checklist',mob:'shipping-and-launch',api:'deployment-patterns'},g:"Mettre en ligne avec un moyen de revenir en arrière.",ok:"la version en ligne a été testée et tu sais comment revenir à la précédente.",
+ u:[['website-launch-checklist',A,"20 points : pages légales, secrets, SEO, performance, formulaires.",'',['web']],['shipping-and-launch',A,"Plan de sortie, surveillance et retour arrière.",'',['mob','api']],['deployment-patterns',EC,"Docker, CI/CD, health checks et rollback.",'',['api']]],
+ p:[['ci-cd-and-automation',A,"Lancer build et tests à chaque push."],['aso',DS,"Titre, mots-clés et captures pour l'App Store et Google Play.",'',['mob']]],
+ c:[['Vercel',CO,"Déployer, lire les logs, revenir à une version précédente.",'',['web']],['Supabase',CO,"Appliquer les migrations en production.",'',['web','mob']]],
+ n:{mob:"eas-cli est installé sur ton PC : c'est lui qui construit et envoie l'app aux stores.",api:"Tu n'as pas de MCP connecté pour héberger une API Java. Le déploiement passera par Docker et ta CI."},
+ r:{web:"Passe website-launch-checklist en audit et montre-moi le tableau. Quand tout est corrigé, déploie une preview sur Vercel, teste le parcours principal dessus, puis demande-moi avant la production.",mob:"Prépare la sortie : numéro de version, notes, migrations à appliquer, éléments demandés par le store et plan de retour arrière. Donne-moi les commandes EAS à lancer, sans les lancer toi-même.",api:"Écris le Dockerfile, le health check et la CI : build, tests, scan des dépendances, image. Ajoute la procédure de retour arrière. Demande-moi avant tout déploiement en production."}},
+{t:'Suivre et améliorer',k:'#4d5662',m:{web:'canary-watch',mob:'ameliore-systeme',api:'canary-watch'},neu:1,g:"Voir ce qui casse, ce qui sert vraiment, et améliorer aussi ta façon de travailler avec Claude.",ok:"une erreur en production t'arrive sans qu'un utilisateur doive te la signaler.",
+ u:[['canary-watch',EC,"Contrôle les pages et les endpoints après chaque déploiement.",'',['web','api']],['observability-and-instrumentation',A,"Ajoute les logs et les métriques qui manquent."],['ameliore-systeme',DS,"Relit tes sessions Claude Code et dit quoi changer dans ton setup.",'/ameliore-systeme']],
+ p:[['launch',DS,"Annoncer le produit et trouver les premiers utilisateurs."],['seo-audit',DS,"Quand le site ne ressort pas sur Google.",'',['web']],['improve-codebase-architecture',MP,"Après quelques semaines : repérer ce qui devient dur à modifier.",'/mattpocock-skills:improve-codebase-architecture']],
+ c:[['PostHog',CO,"Usage réel, erreurs et parcours abandonnés."],['Vercel',CO,"Erreurs d'exécution et trafic.",'',['web']],['Plane',CO,'Transformer les retours en tickets.']],
+ r:"Regarde les erreurs et l'usage des sept derniers jours dans PostHog. Donne-moi les trois problèmes qui touchent le plus d'utilisateurs, avec les chiffres, puis propose un ticket pour chacun. Ne crée rien sans mon accord."}];
+const DU=[['Interface',"hallmark pour une page neuve, better pour améliorer un écran existant, unslop-anything pour noter le résultat. Évite d'en lancer deux en même temps : ils donnent des consignes différentes."],['Besoin et tickets',"Choisis un seul endroit de référence. Soit manyfast, soit to-spec avec Plane. Si la spec vit aux deux endroits, elle finira par se contredire."],['Revue de code',"code-review compare à la spec, ponytail-review cherche surtout le code inutile et les bugs. Commence par le premier."],['Sécurité',"break-my-app d'abord, blindage-app ensuite. Garde security-audit pour les projets avec paiement ou données sensibles."],['Petit projet',"Pour un script ou une retouche, saute les étapes : ponytail pour coder, code-review pour relire. Le reste coûte plus de temps qu'il n'en fait gagner."]];
+const by=x=>typeof x==='object'&&!Array.isArray(x)?x?.[pj]:x,okp=i=>!i[4]||i[4].includes(pj);
+function guide(){
+  $('pt').innerHTML=Object.entries(PT).map(([k,v])=>`<button data-p="${k}" aria-pressed="${k===pj}">${v}</button>`).join('');
+  $('map').innerHTML=ST.map((s,i)=>`<li><button data-s="${i}" style="background:${s.k}"><b>${i+1}. ${s.t}</b><small>${by(s.m)}</small></button></li>`).join('');
+  const li=(a,t)=>a.filter(okp).map(([n,s,d,c])=>{const f=ALL.find(x=>x.n===n&&x.s===s);return`<li>${f?`<button data-n="${esc(n)}" data-o="${esc(s)}">${esc(n)}</button>`:`<b>${esc(n)}</b><em>absent du graphe</em>`}<em>${t}</em><span>${esc(d)}${c?` À taper : <code>${esc(c)}</code>`:''}</span></li>`}).join('');
+  $('steps').innerHTML=ST.map((s,i)=>{const p=li(s.p,'skill'),c=li(s.c,'MCP');return`<section class="st" id="etape-${i+1}" style="--k:${s.k}"><div><h2>${i+1}. ${s.t}</h2>${s.neu?'<p class="new">Étape ajoutée à ta liste</p>':''}<p>${esc(by(s.g))}</p><p><b>Terminé quand</b> ${esc(by(s.ok))}</p>${s.n&&by(s.n)?`<p>${esc(by(s.n))}</p>`:''}</div><div><h3>À utiliser</h3><ul>${li(s.u,'skill')}</ul>${c?`<h3>MCP utiles</h3><ul>${c}</ul>`:''}${p?`<h3>Selon le besoin</h3><ul>${p}</ul>`:''}<div class="pr"><h3>Demande à coller</h3><p>${esc(by(s.r))}</p><button class="cp" data-c="${i}">Copier</button></div></div></section>`}).join('');
+  $('dup').innerHTML=DU.map(([a,b])=>`<div><h3>${a}</h3><p>${esc(b)}</p></div>`).join('');
+}
+$('vp').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset;
+  if(z.p){pj=z.p;try{localStorage.setItem('pj',pj)}catch{}guide();$('pt').querySelector('[aria-pressed=true]').focus();keep()}
+  if(z.s)$('etape-'+(+z.s+1)).scrollIntoView({behavior:still.matches?'auto':'smooth'});
+  if(z.c){try{await navigator.clipboard.writeText(by(ST[z.c].r));b.textContent='Copié'}catch{b.textContent='Copie refusée, sélectionne le texte'}setTimeout(()=>b.textContent='Copier',1800)}
+  if(z.n){kind=cat=src=q='';$('kd').value=$('q').value='';narrow();lists();location.hash='graphe';view();pick(N.find(x=>x.n===z.n&&x.s===z.o)||null);$('stage').scrollIntoView({block:'center'})}};
+function view(){const h=['#guide','#debutant','#installer'].includes(location.hash)?location.hash:'#graphe';$('vg').hidden=h!=='#graphe';$('vp').hidden=h!=='#guide';$('vi').hidden=h!=='#installer';$('vd').hidden=h!=='#debutant';barre();document.querySelectorAll('nav a').forEach(a=>a.hash===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+// ---- guide debutant : [nom, type, a quoi ca sert, exemple] ----
+const CN='Connecteur à ajouter',SK='Skill déjà dans Claude';
+const DB=[['Tes documents','#0b7d8a',[
+ ['Word',SK,"Lettre, CV, compte rendu, dossier.","Écris une lettre pour résilier mon abonnement de [service]. Demande-moi les informations qui manquent, puis donne-moi un fichier Word."],
+ ['Excel',SK,"Budget, liste, planning, calculs.","Fais-moi un tableau Excel pour suivre mon budget du mois : revenus, dépenses par catégorie et ce qu'il reste. Mets des exemples que je pourrai remplacer."],
+ ['PowerPoint',SK,"Présentation pour l'école, le travail ou une fête.","Crée une présentation PowerPoint de 6 diapositives sur [sujet], pour [public]. Montre-moi d'abord le plan."],
+ ['PDF',SK,"Résumer, remplir, fusionner ou extraire un PDF.","Voici un PDF. Résume-le en dix lignes simples, puis dis-moi ce que je dois faire et avant quelle date."],
+ ['Google Drive',CN,"Retrouver et lire tes fichiers en ligne.","Cherche dans mon Drive le document sur [sujet] et rappelle-moi ce qu'il contient."]]],
+['T\'organiser','#0a5cff',[
+ ['Google Agenda',CN,"Voir ta semaine, trouver un créneau, préparer un rendez-vous.","Regarde mon agenda de la semaine prochaine. Dis-moi quels jours sont chargés et propose deux créneaux pour [activité]. N'ajoute rien sans mon accord."],
+ ['Gmail',CN,"Résumer tes messages et préparer des réponses. Avec Outlook, prends le connecteur Microsoft 365.","Quels emails reçus cette semaine attendent une réponse de ma part ? Prépare les réponses en brouillon, sans les envoyer."],
+ ['Todoist',CN,"Transformer une idée en liste de tâches.","Je dois préparer [projet]. Découpe-le en petites tâches avec des dates réalistes, montre-les-moi, puis ajoute-les dans Todoist."],
+ ['Notion',CN,"Ranger tes notes, tes cours ou tes recettes.","Range ces notes dans une page Notion claire, avec des titres et une liste de points à retenir : [notes]"]]],
+['Créer','#c4247f',[
+ ['Canva',CN,"Affiches, invitations, posts, que tu peux retoucher ensuite.","Crée dans Canva une invitation pour [événement], le [date] à [lieu], dans un style [style]. Propose-moi trois versions."],
+ ['Gamma',CN,"Présentation ou page web mise en forme en quelques minutes.","Avec Gamma, fais une présentation sur [sujet] à partir de ces notes : [notes]"],
+ ['Spotify',CN,"Playlists et idées de podcasts.","Fais-moi une playlist d'une heure pour [moment], avec des artistes proches de [artiste]."]]],
+['Aller plus loin','#7a3fd1',[
+ ['skill-creator','Skill proposé par Claude',"Fabriquer ton propre skill, en répondant à des questions.","Aide-moi à créer un skill pour une tâche que je refais souvent : [tâche]. Pose-moi les questions une par une."],
+ ['Aucun outil','Une simple demande',"Apprendre quelque chose à ton rythme.","Explique-moi [sujet] comme à quelqu'un qui débute. Une idée à la fois, avec un exemple, puis pose-moi une question pour vérifier que j'ai compris."]]]];
+$('dl').innerHTML=DB.map(([t,k,a],i)=>`<section class="dg" style="--k:${k}"><h2>${esc(t)}</h2><ul>${a.map(([n,y,d,p],j)=>`<li><h3>${esc(n)}</h3><small>${y}</small><p>${esc(d)}</p><div class="cb"><p id="d${i}-${j}">${esc(p)}</p><button data-t="d${i}-${j}">Copier la demande</button></div></li>`).join('')}</ul></section>`).join('');
+$('vd').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const o=b.textContent;try{await navigator.clipboard.writeText($(b.dataset.t).textContent);b.textContent='Copié'}catch{b.textContent='Copie refusée, sélectionne le texte'}setTimeout(()=>b.textContent=o,1800)};
+// ---- page d'installation ----
+let os=/Win/.test(navigator.userAgent)?'win':/Mac/.test(navigator.userAgent)?'mac':'lin',pack='essentiel',script='';
+const OS={win:'Windows',mac:'Mac',lin:'Linux'},PK={essentiel:"L'essentiel (conseillé)",tout:'Tout',ecc:'Tout sauf ecc'},FL={essentiel:' --essentiel',tout:'',ecc:' --sans ecc'};
+$('pfix').textContent="$p = [Environment]::GetEnvironmentVariable('Path','User'); [Environment]::SetEnvironmentVariable('Path', \"$p;$HOME\\.local\\bin\", 'User')";
+// une seule commande : ecrit le script dans le dossier personnel, puis le lance
+const full=()=>os==='win'?`@'\n${script.trimEnd()}\n'@ | Set-Content -Encoding ascii "$HOME\\installer-skills.mjs"\nnode "$HOME\\installer-skills.mjs"${FL[pack]}\n`:`cat > ~/installer-skills.mjs <<'FIN'\n${script.trimEnd()}\nFIN\nnode ~/installer-skills.mjs${FL[pack]}\n`;
+const cb=(id,t)=>`<div class="cb"><pre id="${id}">${esc(t)}</pre><button data-t="${id}">Copier</button></div>`;
+function inst(){
+  $('so').innerHTML=Object.entries(OS).map(([k,v])=>`<button data-os="${k}" aria-pressed="${k===os}">${v}</button>`).join('');
+  const w=os==='win',m=os==='mac';
+  const L=[['Préparer l\'ordinateur','#0a5cff',(w?`<p>Ouvre le menu Démarrer, tape <b>PowerShell</b> et lance-le. Colle cette commande, qui installe Node.js et Git :</p>${cb('c1','winget install OpenJS.NodeJS.LTS; winget install Git.Git')}<p>Accepte les demandes de Windows.</p>`:m?`<p>Installe Node.js depuis <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>, version LTS. Ouvre ensuite l'application <b>Terminal</b> et colle cette commande, qui installe Git :</p>${cb('c1','xcode-select --install')}`:`<p>Ouvre un terminal et installe Node.js et Git. Sous Ubuntu ou Debian :</p>${cb('c1','sudo apt update && sudo apt install -y nodejs npm git')}`)+'<p>Ferme le terminal une fois terminé.</p>'],
+  ['Installer Claude Code','#7a3fd1',`<p>Ouvre un <b>nouveau</b> ${w?'PowerShell':'terminal'} et colle :</p>${cb('c2',w?'irm https://claude.ai/install.ps1 | iex':'curl -fsSL https://claude.ai/install.sh | bash')}<p>Rien ne s'affiche pendant le téléchargement, c'est normal. Ferme le terminal, ouvre-en un autre et vérifie :</p>${cb('c2b','claude --version')}<p>Tu dois voir un numéro de version. Tape ensuite <code>claude</code> pour te connecter à ton compte, puis <code>/exit</code> pour quitter.</p>`],
+  ['Installer les skills','#0b7d8a',`<p>Choisis ce que tu veux :</p><div class="seg" role="group" aria-label="Contenu">${Object.entries(PK).map(([k,v])=>`<button data-pk="${k}" aria-pressed="${k===pack}">${v}</button>`).join('')}</div><p>${{essentiel:"5 plugins et 6 skills : coder simplement, préparer un projet, faire de belles interfaces, vérifier la sécurité. Suffisant pour commencer.",tout:"15 plugins, 108 skills et 3 MCP. Le plugin ecc apporte à lui seul plus de 300 skills, ce qui consomme davantage de tokens.",ecc:"14 plugins, 108 skills et 3 MCP, sans le plus gros plugin."}[pack]}</p><div class="cb"><p>La commande contient tout le script. Colle-la dans ${w?'PowerShell':'le terminal'}, appuie sur Entrée et attends le résumé final. Compte plusieurs minutes si tu installes tout.</p><button class="big" data-full="1"${script?'':' disabled'}>Copier la commande d'installation</button><details><summary>Voir ce qu'elle contient</summary><pre class="scroll" style="max-height:320px;overflow:auto">${esc(full())}</pre></details></div><p>Le résumé doit finir par <code>Echecs : 0</code>.</p>`],
+  ['Essayer','#12805c',`<p>Ouvre un nouveau terminal, va dans le dossier d'un projet et lance <code>claude</code>. Colle ensuite :</p>${cb('c4',"Quels skills ai-je installés ? Explique-moi les cinq plus utiles pour débuter, avec un exemple de demande pour chacun.")}${pack==='essentiel'?'':'<p>Pour utiliser <code>manyfast</code> et <code>monid</code>, tape <code>/mcp</code> et connecte-toi. Chaque appel à monid est payant.</p>'}<p>Le <a href="#guide">guide projet</a> dit quel skill utiliser à chaque étape.</p>`]];
+  $('is').innerHTML=L.map(([t,k,b],i)=>`<li style="--k:${k}"><h2>${i+1}. ${t}</h2>${b}</li>`).join('');
+}
+$('vi').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset;
+  if(z.os||z.pk){if(z.os)os=z.os;else pack=z.pk;inst();$('vi').querySelector(z.os?`[data-os=${os}]`:`[data-pk=${pack}]`).focus();return}
+  const o=b.textContent;try{await navigator.clipboard.writeText(z.full?full():$(z.t).textContent);b.textContent='Copié'}catch{b.textContent='Copie refusée, sélectionne le texte'}setTimeout(()=>{if(b.isConnected)b.textContent=o},1800)};
+inst();fetch('installer.txt').then(r=>r.ok?r.text():Promise.reject()).then(t=>{script=t;inst()}).catch(()=>{});
+addEventListener('hashchange',()=>{view();scrollTo(0,0)});
+
+const start=async d=>{
+  try{const r=await fetch('skills.json');if(!r.ok)throw 0;BASE=await r.json()}catch{$('sub').textContent="L'inventaire n'a pas pu être chargé. Recharge la page.";return}
+  if(d?.pt)pj=d.pt;d?.pan?.forEach(k=>PAN.set(k,1));build();view();
+  if(d?.kind){kind=d.kind;$('kd').value=kind;narrow()}if(d?.mode){q=d.q||'';$('q').value=q;setMode(d.mode);cat=d.cat||'';src=d.src||'';lists()}else setMode('c');
+  size();theme();requestAnimationFrame(tick);link(d)};
+const ro=new ResizeObserver(size);ro.observe($('stage'));
+const mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+document.fonts?.ready.then(()=>draw());
+const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>

@@ -1,0 +1,8 @@
+{
+  "name": "skills-snvpey",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Catalogue de skills Claude Code, avec recherche et installation",
+  "type": "module",
+  "bin": "./skills.mjs"
+}
