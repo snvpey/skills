@@ -1,0 +1,35 @@
+# Met en ligne la version web. Ne fait rien tant que Pages n'est pas active dans les reglages du depot.
+name: Site web
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'web/**', 'skills.json', '.github/workflows/site.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: etat
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then echo "ok=1" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Pages n'est pas active : Settings, Pages, Source, GitHub Actions. Relance ensuite ce workflow."; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: mkdir site && cp app/index.html app/local.js app/installer.txt skills.json web/* site/
+      - if: steps.etat.outputs.ok
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: pages
+        if: steps.etat.outputs.ok
+        uses: actions/deploy-pages@v4

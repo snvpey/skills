@@ -2,15 +2,23 @@
 
 Un skill est un mode d'emploi que Claude suit pour bien faire une tâche. Ce dépôt contient ceux que j'ai créés, et le catalogue de tous ceux que j'utilise.
 
-- [Télécharger l'application](https://github.com/snvpey/skills/releases/latest) pour Windows, Mac ou Linux
+- [Ouvrir l'application](https://snvpey.github.io/skills/) dans le navigateur, rien à télécharger
 - [Voir les 724 skills par catégorie](CATALOGUE.md)
 - [Installer ceux que tu veux](#installer-un-skill)
 
 ## L'application
 
-Elle affiche tous les skills, permet de les chercher et prépare la commande d'installation. Prends le fichier de ton système sur la [page de téléchargement](https://github.com/snvpey/skills/releases/latest), qui explique aussi l'avertissement du premier lancement.
+[Ouvre-la dans ton navigateur](https://snvpey.github.io/skills/). Elle affiche tous les skills, permet de les chercher et prépare la commande d'installation.
 
-Pour la modifier : `cd app`, `npm install`, puis `npm start`. Une nouvelle version se construit toute seule quand on pousse un tag, par exemple `v1.1.0`.
+Pour l'avoir comme une vraie application, avec sa fenêtre et son icône :
+
+- **Windows, Mac ou Linux** : ouvre le lien dans Chrome ou Edge, puis clique sur « Installer l'application ».
+- **iPhone** : dans Safari, bouton Partager, puis « Sur l'écran d'accueil ».
+- **Android** : dans Chrome, menu, puis « Installer l'application ».
+
+Une version à télécharger existe aussi sur la [page des releases](https://github.com/snvpey/skills/releases/latest). Elle n'est pas signée, donc Windows peut la bloquer : dans ce cas, prends la version web.
+
+Pour modifier l'app : `cd app`, `npm install`, puis `npm start`. Le site se met à jour à chaque push. Une nouvelle version à télécharger se construit quand on pousse un tag, par exemple `v1.1.0`.
 
 ## Avant de commencer
 

@@ -19,5 +19,10 @@ if (!window.claude) {
     },
     collection: () => ({ onSnapshot: f => { ecoute.push(f); setTimeout(prevenir); } }),
   };
-  window.claude = { use: async nom => (nom === 'db' ? db : null) };
+  // version web : le navigateur dit quand l'installation est possible
+  let invite;
+  const possible = new Promise(ok => addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; ok('available'); }));
+  const desktop = { install: { state: () => possible, request: () => invite.prompt() } };
+  if (location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker?.register('sw.js').catch(() => {});
+  window.claude = { use: async nom => ({ db, desktop })[nom] || null };
 }

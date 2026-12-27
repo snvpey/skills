@@ -13,7 +13,7 @@ Application de bureau pour voir, chercher et installer les skills. Elle contient
 
 L'app n'est pas signée par un éditeur reconnu, donc l'ordinateur affiche un avertissement.
 
-- **Windows** : clique sur « Informations complémentaires », puis « Exécuter quand même ». Si le contrôle intelligent des applications bloque sans proposer ce choix, n'y touche pas et utilise les commandes du [README](https://github.com/snvpey/skills#chercher-un-skill).
+- **Windows** : clique sur « Informations complémentaires », puis « Exécuter quand même ». Si le contrôle intelligent des applications bloque sans proposer ce choix, n'y touche pas et prends la [version web](https://snvpey.github.io/skills/), qui s'installe depuis Edge ou Chrome.
 - **Mac** : glisse l'app dans Applications et ouvre-la une fois. Va ensuite dans Réglages Système, « Confidentialité et sécurité », et clique sur « Ouvrir quand même ».
 
 L'app donne une commande à coller dans le terminal, elle n'installe rien toute seule. Tes ajouts restent sur ton ordinateur.
