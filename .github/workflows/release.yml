@@ -1,7 +1,10 @@
-name: Release
+# Un tag v* construit l'app et remplit la release. Un push sur main verifie seulement que l'app se construit.
+name: App de bureau
 on:
   push:
+    branches: [main]
     tags: ['v*']
+    paths: ['app/**', 'skills.json', '.github/workflows/release.yml']
 permissions:
   contents: write
 jobs:
@@ -30,6 +33,7 @@ jobs:
           if-no-files-found: error
   release:
     needs: app
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +41,11 @@ jobs:
         with:
           path: fichiers
           merge-multiple: true
-      - run: gh release create "$TAG" fichiers/* installer-skills.mjs --title "Mes skills Claude $TAG" --notes-file app/NOTES.md
+      # la release existe deja si le tag a ete cree depuis la page GitHub
+      - run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Mes skills Claude $TAG" --notes ""
+          gh release edit "$TAG" --title "Mes skills Claude $TAG" --notes-file app/NOTES.md
+          gh release upload "$TAG" fichiers/* installer-skills.mjs --clobber
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
